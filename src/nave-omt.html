@@ -20,11 +20,21 @@ body{background:var(--void);color:var(--fg);font-family:var(--f-body);font-size:
 button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .mono{font-family:var(--f-mono)}
-#app{height:100%;display:grid;grid-template-rows:auto 1fr}
+#app{height:100%;display:grid;grid-template-rows:auto auto 1fr}
 .bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--hull);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand svg{flex:none}
-.ship{font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:16px}
+.ship{font-family:var(--f-display);font-weight:700;letter-spacing:.12em;font-size:21px;line-height:1.05;color:var(--fg)}
+.ship em{font-style:normal;color:var(--amber)}
+.galaxy{font-family:var(--f-display);font-size:11px;letter-spacing:.22em;color:var(--teal);font-weight:600}
+#ticker{position:relative;overflow:hidden;background:linear-gradient(90deg,#3a0f14,#5a1a1f 30%,#123a26 70%,#0f2a1c);border-bottom:1px solid var(--line);height:34px;display:flex;align-items:center}
+#ticker .tag{flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 12px 0 max(16px,env(safe-area-inset-left,0px));background:var(--amber);color:var(--amber-ink);font-family:var(--f-display);font-weight:700;letter-spacing:.08em;font-size:12px;z-index:1}
+#tickerTrack{display:flex;gap:48px;white-space:nowrap;padding-left:24px;animation:tick 40s linear infinite;font-weight:700;font-size:14px}
+#tickerTrack span{display:inline-flex;gap:8px;align-items:center}
+#ticker:hover #tickerTrack{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#boardCrew{font-size:13px;line-height:1.5;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#boardCrew b{color:var(--teal)}
 .sub{color:var(--muted);font-size:11px;letter-spacing:.06em}
 .where{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .lbl{font-size:10px;letter-spacing:.14em;color:var(--muted)}
@@ -116,7 +126,7 @@ textarea{width:100%;min-height:140px;resize:vertical;background:var(--void);bord
   <header class="bar">
     <div class="brand">
       <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 6h16l10 5-10 5H2l3-5z" fill="none" stroke="#ffb347" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="11" r="2" fill="#53d8c6"/></svg>
-      <div><div class="ship">NAVE OMT</div><div class="sub mono">OFICINA ORBITAL · DESARROLLO</div></div>
+      <div><div class="ship">OMT <em>PEOPLE</em></div><div class="galaxy">✦ GALAXIA OMT</div></div>
     </div>
     <div class="where"><span class="lbl mono">UBICACIÓN</span><span id="zoneName">Esclusa de acceso</span></div>
     <div class="bar-r">
@@ -131,11 +141,12 @@ textarea{width:100%;min-height:140px;resize:vertical;background:var(--void);bord
       <button id="drawerBtn" class="btn only-mobile">Panel</button>
     </div>
   </header>
+  <div id="ticker" aria-label="Carteles de la nave"><div class="tag">📢 CARTELES</div><div id="tickerTrack"></div></div>
   <main>
     <div id="stage">
       <canvas id="cv" aria-label="Plano de la nave. Haz clic para caminar."></canvas>
       <div id="hint">Muévete con <kbd>W A S D</kbd> o flechas, o haz clic en el suelo.<br>Clic en un escritorio para reservarlo. <kbd>Enter</kbd> abre el chat.</div>
-      <div id="zoomCtl"><button class="btn" id="zin" aria-label="Acercar">+</button><button class="btn" id="zout" aria-label="Alejar">−</button></div>
+      <div id="zoomCtl"><button class="btn" id="zin" aria-label="Acercar">+</button><button class="btn" id="zout" aria-label="Alejar">−</button><button class="btn" id="zall" aria-label="Ver toda la nave" title="Ver toda la nave">⤢</button></div>
       <div id="conn" hidden></div>
       <div id="near" hidden><span id="nearTxt"></span><button class="btn sm" id="nearChat">Chatear</button><a class="btn sm pri" id="nearCall" target="_blank" rel="noopener">Iniciar llamada</a><button class="btn sm" id="nearWave">Saludar</button></div>
       <div id="pop" hidden></div>
@@ -168,9 +179,10 @@ textarea{width:100%;min-height:140px;resize:vertical;background:var(--void);bord
 
 <div id="board">
   <form class="boardCard" id="boardForm">
-    <div class="ttl">Control de acceso · Esclusa 1</div>
-    <h1>Abordar la Nave OMT</h1>
+    <div class="ttl" style="color:var(--teal)">✦ Galaxia OMT · Esclusa 1</div>
+    <h1>Bienvenido a la nave de <span style="color:var(--amber)">OMT People</span></h1>
     <p>Busca tu escritorio, quédate conectado durante tu jornada y acércate a un compañero para conversar.</p>
+    <div id="boardCrew" aria-live="polite">Buscando a la tripulación…</div>
     <label class="ttl" for="nick">Tu nombre en la nave</label>
     <input id="nick" class="field" maxlength="28" required placeholder="Ej. Laura · Backend">
     <div class="ttl">Color del traje</div>
@@ -256,6 +268,10 @@ F("counter", 3, 21, 5, 1); F("rtable", 4, 24, 2, 2); F("rtable", 8, 24, 2, 2); F
 // Cubierta
 F("screen", 22, 3, 4, 1, true, { deploy: true }); F("kanban", 20, 28, 8, 1); F("server", 35, 27, 4, 2);
 F("plant", 12, 3); F("plant", 39, 3); F("plant", 12, 28); F("plant", 39, 24);
+// Navidad
+const TREES = [F("xmas", 36, 15, 2, 2), F("xmas", 4, 12, 2, 2), F("xmas", 49, 10, 2, 2), F("xmas", 49, 20, 2, 2)];
+[[35, 16, "#ff7d6e"], [38, 16, "#53d8c6"], [36, 17, "#ffb347"], [37, 17, "#c58bff"], [6, 13, "#53d8c6"], [5, 14, "#ff7d6e"], [48, 11, "#ffb347"], [48, 21, "#ff7d6e"]]
+  .forEach(([x, y, c]) => F("gift", x, y, 1, 1, false, { color: c }));
 
 const walk = (tx, ty) => inb(tx, ty) && (grid[I(tx, ty)] === FLOOR || grid[I(tx, ty)] === DOOR) && !block[I(tx, ty)];
 const R = 0.28;
@@ -307,6 +323,14 @@ const notes = { juntas: { text: "" }, nebulosa: { text: "" } };
 let callUrl = null, groupKey = "", groupCallUrl = "";
 let zoom = innerWidth < 780 ? 0.85 : 1.1;
 let lastInput = Date.now();
+const DEFAULT_CARTELES = [
+  { icon: "🎂", text: "Hoy cumple años Mauricio" },
+  { icon: "💸", text: "Ya se hizo el pago del mes" },
+  { icon: "💻", text: "Feliz día del programador" },
+];
+let carteles = DEFAULT_CARTELES.slice();
+let overview = false;
+const announced = new Set();
 
 /* ============ DOM ============ */
 const $ = id => document.getElementById(id);
@@ -337,11 +361,95 @@ $("boardForm").addEventListener("submit", e => {
   nick = $("nick").value.trim().slice(0, 28) || "Tripulante";
   store.set("omt.nick", nick); store.set("omt.suit", suit);
   pushPresence(true); renderCrew();
-  toast(myDesk() ? "Bienvenido a bordo. Pulsa “Ir a mi escritorio” para llegar a tu puesto." : "Bienvenido a bordo. Haz clic en un escritorio libre para reservarlo.");
+  const crew = others().map(peerName);
+  if (crew.length) toast(`A bordo contigo: ${crew.slice(0, 5).join(", ")}${crew.length > 5 ? ` y ${crew.length - 5} más` : ""}. Búscalos en la nave o en la pestaña Tripulación.`);
+  toast(myDesk() ? "Bienvenido a OMT People. Pulsa “Ir a mi escritorio” para llegar a tu puesto." : "Bienvenido a OMT People. Haz clic en un escritorio libre para reservarlo.");
+  others().forEach(p => announced.add(p.peer));
 });
 
 /* ============ CAPABILITIES ============ */
-const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+const CFG = window.OMT_CONFIG || {};
+const BACKEND = (window.claude && window.claude.use) ? "claude" : (CFG.supabaseUrl && CFG.supabaseKey ? "supabase" : "none");
+let shimP = null;
+const use = n => BACKEND === "claude" ? window.claude.use(n).catch(() => null)
+  : BACKEND === "supabase" ? (shimP = shimP || supabaseShims().catch(e => { console.error(e); return null; })).then(s => s && s[n])
+  : Promise.resolve(null);
+function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error("No cargó " + src)); document.head.append(sc); }); }
+// Conexión en tiempo real para la versión de Vercel: imita las partes de room/db/user que usa la página.
+async function supabaseShims() {
+  await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+  let localId = store.get("omt.uid"); if (!localId) { localId = "u_local_" + Math.random().toString(36).slice(2, 14); store.set("omt.uid", localId); }
+  const myPeerId = "p" + Math.random().toString(36).slice(2, 12);
+  // ---- room
+  const ch = sb.channel("nave-omt-people", { config: { presence: { key: myPeerId }, broadcast: { self: true } } });
+  let peersArr = [], connected = false, myState = {}, trackT = null, lastTrack = 0;
+  const peerCbs = [], topicCbs = {}, connCbs = [];
+  const selfPeer = () => ({ peer: myPeerId, by: localId, isMe: true, sameTab: true, kind: "viewer", guest: false, presence: myState, updatedAt: Date.now() });
+  const rebuild = () => {
+    const st = ch.presenceState(), prev = new Map(peersArr.map(p => [p.peer, p]));
+    peersArr = Object.entries(st).filter(([k]) => k !== myPeerId).map(([k, metas]) => {
+      const m = metas[metas.length - 1] || {}; const old = prev.get(k);
+      return { peer: k, by: typeof m.uid === "string" ? m.uid : null, isMe: false, sameTab: false, kind: "viewer", guest: false, presence: (m.p && typeof m.p === "object") ? m.p : {}, updatedAt: old ? old.updatedAt : Date.now() };
+    });
+    peersArr.push(selfPeer());
+    const joined = peersArr.filter(p => !prev.has(p.peer)), left = [...prev.values()].filter(p => !peersArr.some(q => q.peer === p.peer));
+    peerCbs.forEach(cb => cb({ peers: peersArr, joined, left, updated: [] }));
+  };
+  ch.on("presence", { event: "sync" }, rebuild);
+  ["chat", "wave", "call"].forEach(t => ch.on("broadcast", { event: t }, ({ payload }) => {
+    const pl = payload || {}; const mine = pl.from === myPeerId;
+    const msg = { topic: t, data: pl.data, peer: String(pl.from || ""), by: typeof pl.uid === "string" ? pl.uid : null, isMe: mine, sameTab: mine, kind: "viewer", guest: false };
+    (topicCbs[t] || []).forEach(f => f(msg));
+  }));
+  const doTrack = () => { trackT = null; lastTrack = performance.now(); if (connected) ch.track({ p: myState, uid: localId }).catch(() => {}); };
+  ch.subscribe(stt => {
+    const c = stt === "SUBSCRIBED"; if (c !== connected) { connected = c; connCbs.forEach(f => f(c)); }
+    if (c && Object.keys(myState).length) doTrack();
+  });
+  const room = {
+    onPeers(cb) { peerCbs.push(cb); setTimeout(() => { if (!peersArr.length) peersArr = [selfPeer()]; cb({ peers: peersArr, joined: peersArr, left: [], updated: [] }); }, 0); return () => {}; },
+    peers: () => peersArr,
+    presence(patch) {
+      myState = { ...myState, ...patch }; for (const k in myState) if (myState[k] === null) delete myState[k];
+      const self = peersArr.find(p => p.sameTab); if (self) self.presence = myState;
+      if (!trackT) trackT = setTimeout(doTrack, Math.max(0, 250 - (performance.now() - lastTrack)));
+      return Promise.resolve();
+    },
+    emit(topic, data) { return ch.send({ type: "broadcast", event: topic, payload: { data, from: myPeerId, uid: localId } }).then(() => {}); },
+    on(topic, fn) { (topicCbs[topic] = topicCbs[topic] || []).push(fn); return () => {}; },
+    onConnection(fn) { connCbs.push(fn); setTimeout(() => fn(connected), 0); return () => {}; },
+    connected: () => connected,
+  };
+  // ---- db (tabla kv: path, data)
+  const rows = new Map(), docSubs = new Map(), colSubs = [];
+  const depth = p => p.split("/").length;
+  const docSnap = path => { const d = rows.get(path); return { id: path.split("/").pop(), exists: !!d, data: () => d, metadata: { fromCache: false, hasPendingWrites: false } }; };
+  const colSnap = pre => { const docs = [...rows.keys()].filter(k => k.startsWith(pre + "/") && depth(k) === depth(pre) + 1).map(docSnap); return { docs, size: docs.length, empty: !docs.length }; };
+  const notify = path => { (docSubs.get(path) || []).forEach(cb => cb(docSnap(path))); colSubs.forEach(c => { if (path.startsWith(c.pre + "/") && depth(path) === depth(c.pre) + 1) c.cb(colSnap(c.pre)); }); };
+  const loaded = sb.from("kv").select("path,data").then(({ data, error }) => { if (error) console.error(error); else (data || []).forEach(r => rows.set(r.path, r.data)); });
+  sb.channel("kv-cambios").on("postgres_changes", { event: "*", schema: "public", table: "kv" }, pl => {
+    if (pl.eventType === "DELETE") { const k = pl.old && pl.old.path; if (k) { rows.delete(k); notify(k); } }
+    else if (pl.new && pl.new.path) { rows.set(pl.new.path, pl.new.data); notify(pl.new.path); }
+  }).subscribe();
+  const fail = e => { throw { code: "unavailable", message: e.message }; };
+  const db = {
+    doc(path) { return { id: path.split("/").pop(), path,
+      onSnapshot(cb) { if (!docSubs.has(path)) docSubs.set(path, []); docSubs.get(path).push(cb); loaded.then(() => cb(docSnap(path))); return () => {}; },
+      async get() { await loaded; const { data, error } = await sb.from("kv").select("data").eq("path", path).maybeSingle(); if (error) fail(error); if (data) rows.set(path, data.data); else rows.delete(path); return docSnap(path); },
+      async set(d) { rows.set(path, d); notify(path); const { error } = await sb.from("kv").upsert({ path, data: d, updated_at: new Date().toISOString() }); if (error) fail(error); },
+      async delete() { rows.delete(path); notify(path); const { error } = await sb.from("kv").delete().eq("path", path); if (error) fail(error); },
+      async acquire() { return { acquired: true }; } }; },
+    collection(pre) { return { onSnapshot(cb) { colSubs.push({ pre, cb }); loaded.then(() => cb(colSnap(pre))); return () => {}; } }; },
+  };
+  // ---- user (sin cuentas: identificador guardado en este navegador)
+  const user = {
+    me: async () => ({ id: localId, name: "", isOwner: false, canEdit: true }),
+    can: async () => true, canEdit: async () => true, isOwner: async () => false,
+    profiles: async ids => Object.fromEntries((Array.isArray(ids) ? ids : [ids]).map(id => [id, { id, name: "" }])),
+  };
+  return { room, db, user };
+}
 (async () => {
   user = await use("user");
   if (user) {
@@ -358,8 +466,13 @@ const use = n => (window.claude && window.claude.use) ? window.claude.use(n).cat
   if (!db) { renderRoomTab(); return; }
   db.collection("desks").onSnapshot(snap => {
     deskOwner.clear();
-    snap.docs.forEach(d => { const o = d.data() && d.data().owner; if (typeof o === "string" && DBY[d.id]) deskOwner.set(d.id, o); });
+    snap.docs.forEach(d => { const v = d.data() || {}; const o = v.owner; if (typeof o === "string" && DBY[d.id]) { deskOwner.set(d.id, o); if (BACKEND === "supabase" && typeof v.name === "string" && v.name) names.set(o, v.name.slice(0, 28)); } });
     refreshNames(); renderCrew(); updateDeskBtn();
+  }, () => {});
+  db.doc("config/carteles").onSnapshot(s => {
+    const items = s.exists && Array.isArray((s.data() || {}).items) ? s.data().items : null;
+    carteles = items ? items.filter(c => c && typeof c.text === "string" && c.text.trim()).slice(0, 6).map(c => ({ icon: str(c.icon, 8) || "📢", text: str(c.text, 80) })) : DEFAULT_CARTELES.slice();
+    renderTicker(); renderRoomTab();
   }, () => {});
   db.doc("config/ship").onSnapshot(s => { if (s.exists) { const d = s.data(); config = { ...config, ...Object.fromEntries(Object.entries(d).filter(([k, v]) => typeof v === "string")) }; renderRoomTab(); } }, () => {});
   ["juntas", "nebulosa"].forEach(z => db.doc("notes/" + z).onSnapshot(s => {
@@ -371,11 +484,13 @@ const use = n => (window.claude && window.claude.use) ? window.claude.use(n).cat
 })();
 (async () => {
   room = await use("room");
-  if (!room) { showConn(window.claude ? "Estás solo en esta vista: no hay conexión con el resto de la tripulación. Abre el enlace con tu cuenta para ver a tus compañeros." : "Vista de demostración: puedes recorrer la nave, pero aquí no se ve al resto de la tripulación ni se reservan escritorios."); return; }
+  if (!room) { showConn(BACKEND === "claude" ? "Estás solo en esta vista: no hay conexión con el resto de la tripulación. Abre el enlace con tu cuenta para ver a tus compañeros." : BACKEND === "supabase" ? "No se pudo conectar con la tripulación. Recarga la página en unos segundos." : "Vista de demostración: puedes recorrer la nave, pero aquí no se ve al resto de la tripulación ni se reservan escritorios."); renderCrew(); return; }
   room.onPeers(ch => {
     const mine = ch.peers.find(p => p.sameTab); if (mine) myPeer = mine.peer;
     ch.left.forEach(p => remotes.delete(p.peer));
-    if (boarded) ch.joined.forEach(p => { if (!p.isMe && p.kind === "viewer" && p.presence && p.presence.nick) toast(`${peerName(p)} subió a bordo`); });
+    const present = new Set(ch.peers.map(p => p.peer));
+    for (const p of ch.peers) if (!p.sameTab && p.kind === "viewer" && p.presence && p.presence.nick && !announced.has(p.peer)) { announced.add(p.peer); if (boarded) toast(`${peerName(p)} subió a bordo`); }
+    for (const k of [...announced]) if (!present.has(k)) announced.delete(k);
     refreshNames(); renderCrew();
   }, e => showConn("Se perdió la conexión con la tripulación."));
   room.onConnection(c => { if (c) { $("conn").hidden = true; pushPresence(true); } });
@@ -476,6 +591,10 @@ function renderCrew() {
   const on = $("crewOn"), off = $("crewOff"); on.textContent = ""; off.textContent = "";
   const list = others();
   $("crewCount").textContent = `${list.length + 1} a bordo`;
+  const bc = $("boardCrew"); bc.textContent = "";
+  if (!room) bc.textContent = BACKEND === "none" ? "Vista de demostración: aquí no se ve al resto de la tripulación." : "Conectando con la tripulación…";
+  else if (!list.length) bc.textContent = "Aún no hay nadie más a bordo. ¡Sé el primero en llegar!";
+  else { const ns = list.map(peerName); bc.append(document.createTextNode(`A bordo ahora (${ns.length}): `), el("b", { text: ns.slice(0, 8).join(", ") + (ns.length > 8 ? ` y ${ns.length - 8} más` : "") })); }
   const mineDesk = myDesk();
   on.append(el("li", {}, avatarEl(suit, status), el("div", {}, el("div", { class: "nm", text: `${myName || nick || "Tú"} (tú)` }), el("div", { class: "meta", text: `${STATUS[status][0]} · ${zone ? zone.name : "Pasillo"}${mineDesk ? " · " + mineDesk.label : ""}` })), el("span")));
   const onlineIds = new Set();
@@ -507,7 +626,7 @@ async function claimDesk(d) {
     const snap = await ref.get(); const cur = snap.exists ? snap.data() : null;
     if (cur && cur.owner && cur.owner !== myId) { toast("Ese puesto ya tiene dueño."); return; }
     const prev = myDesk(); if (prev && prev.id !== d.id) await db.doc("desks/" + prev.id).delete();
-    await ref.set({ owner: myId, since: Date.now() });
+    await ref.set(BACKEND === "supabase" ? { owner: myId, since: Date.now(), name: nick } : { owner: myId, since: Date.now() });
     toast(`${d.label} ahora es tu escritorio.`); goTo(d.sx, d.sy);
   } catch (e) { toast(e && e.code === "invalid_argument" ? "No tienes permiso para reservar escritorios." : "No se pudo reservar. Intenta de nuevo."); }
 }
@@ -547,7 +666,29 @@ function renderRoomTab() {
     p.append(card);
   });
   p.append(el("p", { class: "small", text: "El audio y el video se abren en una pestaña nueva. Dentro de una sala, el chat “Cerca de mí” llega a todos los que estén en ella." }));
+  // Carteles
+  p.append(el("h3", { text: "Carteles de la nave" }));
+  const cc = el("div", { class: "card" });
+  carteles.forEach((c, i) => cc.append(el("div", { class: "row" }, el("span", { text: c.icon }), el("span", { style: "flex:1;min-width:0", text: c.text }),
+    canAdmin && db ? el("button", { class: "btn sm", text: "Quitar", onclick: () => saveCarteles(carteles.filter((_, j) => j !== i)) }) : null)));
+  if (canAdmin && db) {
+    const icon = el("select", { class: "btn sm", id: "cartelIcon", "aria-label": "Ícono del cartel" }); ["🎂", "💸", "💻", "🎉", "🎄", "📢", "🚀"].forEach(x => icon.append(el("option", { value: x, text: x })));
+    const txt = el("input", { class: "field", id: "cartelText", maxlength: "80", placeholder: "Ej. Mañana hay demo a las 10:00" });
+    cc.append(el("form", { class: "row", onsubmit: e => { e.preventDefault(); const t = txt.value.trim(); if (!t) return; if (carteles.length >= 6) { toast("Caben 6 carteles. Quita uno para agregar otro."); return; } saveCarteles([...carteles, { icon: icon.value, text: t }]); } }, icon, txt, el("button", { class: "btn sm pri", text: "Publicar" })));
+  } else cc.append(el("div", { class: "small", text: "Solo los editores de la nave pueden cambiar los carteles." }));
+  p.append(cc);
 }
+
+async function saveCarteles(items) {
+  try { await db.doc("config/carteles").set({ items }); toast("Carteles actualizados."); }
+  catch { toast("No se pudieron guardar los carteles. Revisa que tengas permiso de editor."); }
+}
+function renderTicker() {
+  const t = $("tickerTrack"); t.textContent = "";
+  for (let r = 0; r < 2; r++) carteles.forEach(c => t.append(el("span", {}, el("span", { text: c.icon }), el("span", { text: c.text }), el("span", { text: "✦", style: "color:var(--amber);margin-left:40px" }))));
+  t.style.animationDuration = Math.max(20, carteles.reduce((a, c) => a + c.text.length, 0) * 0.45) + "s";
+}
+renderTicker();
 
 /* ============ INPUT ============ */
 const keys = new Set();
@@ -566,8 +707,10 @@ $("status").onchange = e => { status = e.target.value; autoMeeting = autoAway = 
 function paintStatus() { $("status").value = status; $("status").style.color = `var(${STATUS[status][1]})`; }
 paintStatus();
 $("zin").onclick = () => zoom = Math.min(2, zoom + 0.15);
-$("zout").onclick = () => zoom = Math.max(0.45, zoom - 0.15);
-cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(2, Math.max(0.45, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
+$("zout").onclick = () => zoom = Math.max(0.3, zoom - 0.15);
+let zoomBeforeOverview = zoom;
+$("zall").onclick = () => { overview = !overview; if (overview) { zoomBeforeOverview = zoom; zoom = Math.max(0.3, Math.min(vw / ((W + 4) * T), vh / ((H + 2) * T))); } else zoom = zoomBeforeOverview; };
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(2, Math.max(0.3, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
 
 const cam = { x: me.x, y: me.y };
 let vw = 0, vh = 0, dpr = 1;
@@ -671,7 +814,12 @@ function drawStatic() {
   ZONES.forEach(z => {
     const cx = (z.x0 + z.x1 + 1) / 2 * T; let cy = (z.y1 + 0.55) * T;
     if (z.id === "cubierta") cy = 16 * T; if (z.id === "puente") { cy = 13.5 * T; }
-    m.font = `600 ${z.id === "cubierta" ? 22 : 13}px "Chakra Petch", sans-serif`; m.fillStyle = "rgba(231,237,248,0.16)";
+    if (z.id === "cubierta") {
+      m.font = `700 46px "Chakra Petch", sans-serif`; m.fillStyle = "rgba(255,179,71,0.26)"; m.fillText("OMT PEOPLE".split("").join(String.fromCharCode(8202)), cx, cy - 6);
+      m.font = `600 14px "Chakra Petch", sans-serif`; m.fillStyle = "rgba(83,216,198,0.4)"; m.fillText("✦  G A L A X I A   O M T  ·  C U B I E R T A   D E   D E S A R R O L L O  ✦", cx, cy + 30);
+      return;
+    }
+    m.font = `600 13px "Chakra Petch", sans-serif`; m.fillStyle = "rgba(231,237,248,0.16)";
     const label = z.name.toUpperCase(); if (z.id !== "puente") m.fillText(label.split("").join(String.fromCharCode(8202)), cx, cy);
   });
   m.font = `600 10px "JetBrains Mono", monospace`; m.fillStyle = "rgba(255,179,71,0.55)";
@@ -686,13 +834,37 @@ function drawFurn(c, f) {
       c.fillStyle = "rgba(0,0,0,.3)"; rr(c, x + 2, y + 4, w - 2, h - 2, 4); c.fill();
       c.fillStyle = "#3b4c74"; rr(c, x + 1, y + 2, w - 2, h - 4, 4); c.fill();
       c.fillStyle = "#4a5d8b"; c.fillRect(x + 3, y + 3, w - 6, 2);
-      c.fillStyle = "#0b1020"; rr(c, x + w / 2 - 13, d.face === "down" ? y + h - 12 : y + 4, 26, 8, 2); c.fill();
-      c.fillStyle = "#1f2b48"; c.fillRect(x + w / 2 - 8, d.face === "down" ? y + 6 : y + h - 9, 16, 3);
+      // computador: monitor con código, teclado, mouse y a veces un portátil
+      const k = desks.indexOf(d), dn = d.face === "down";
+      const my = dn ? y + h - 19 : y + 2, ky = dn ? y + 5 : y + h - 11, mx = x + w / 2 - 16;
+      c.fillStyle = "#55658f"; c.fillRect(x + w / 2 - 3, dn ? my - 2 : my + 17, 6, 2); // base
+      c.fillStyle = "#0a0e1a"; rr(c, mx, my, 32, 17, 2.5); c.fill(); c.strokeStyle = "#6a7bab"; c.lineWidth = 1; c.stroke();
+      c.fillStyle = "#0f1d33"; c.fillRect(mx + 2, my + 2, 28, 13);
+      const cols = ["#53d8c6", "#ffb347", "#c58bff", "#93a9ff", "#7fd65b"];
+      for (let i = 0; i < 4; i++) { const ind = ((k * 7 + i * 3) % 4) * 2, len = 8 + ((k * 13 + i * 5) % 14); c.fillStyle = cols[(k + i) % cols.length]; c.globalAlpha = .75; c.fillRect(mx + 4 + ind, my + 4 + i * 3, Math.min(len, 24 - ind), 1.6); }
+      c.globalAlpha = 1;
+      c.fillStyle = "#1c2540"; rr(c, x + w / 2 - 12, ky, 24, 6, 1.5); c.fill();
+      c.fillStyle = "#3a4874"; for (let i = 0; i < 7; i++) { c.fillRect(x + w / 2 - 10 + i * 3, ky + 1.3, 2, 1.2); c.fillRect(x + w / 2 - 10 + i * 3, ky + 3.3, 2, 1.2); }
+      c.fillStyle = "#c6cfe0"; c.beginPath(); c.ellipse(x + w / 2 + 17, ky + 3, 2.2, 3, 0, 0, 7); c.fill();
+      if (k % 2) { const lx = x + 5, ly = dn ? y + 6 : y + h - 15; c.fillStyle = "#8e9cba"; rr(c, lx, ly, 13, 9, 1.5); c.fill(); c.fillStyle = "#16223b"; c.fillRect(lx + 1.5, ly + 1.5, 10, 6); c.fillStyle = "#53d8c6"; c.globalAlpha = .6; c.fillRect(lx + 3, ly + 3, 6, 1); c.fillRect(lx + 3, ly + 5, 4, 1); c.globalAlpha = 1; }
+      else { c.fillStyle = "#ff7d6e"; c.beginPath(); c.arc(x + w - 9, dn ? y + 9 : y + h - 9, 3.2, 0, 7); c.fill(); c.fillStyle = "#3a2a24"; c.beginPath(); c.arc(x + w - 9, dn ? y + 9 : y + h - 9, 1.8, 0, 7); c.fill(); }
       // chair
       const cx = d.sx * T, cy = d.sy * T + (d.face === "down" ? -2 : 2);
       c.fillStyle = "#28345a"; c.beginPath(); c.arc(cx, cy, 9, 0, 7); c.fill(); c.fillStyle = "#344272"; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill();
       break;
     }
+    case "xmas": {
+      const cx = x + w / 2;
+      c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(cx, y + h - 4, w / 2 - 4, 6, 0, 0, 7); c.fill();
+      c.fillStyle = "#6b4226"; c.fillRect(cx - 4, y + h - 12, 8, 9);
+      // tres pisos, del más ancho (abajo) al más angosto (arriba)
+      [["#1f6b45", 0.40, 0.85, 0.44], ["#248052", 0.20, 0.64, 0.34], ["#2c9a62", 0.04, 0.42, 0.24]].forEach(([col, apex, base, half]) => {
+        c.fillStyle = col; c.beginPath(); c.moveTo(cx, y + h * apex); c.lineTo(cx + w * half, y + h * base); c.lineTo(cx - w * half, y + h * base); c.closePath(); c.fill(); });
+      [[-10, 40, "#ff7d6e"], [9, 36, "#ffb347"], [-4, 26, "#93a9ff"], [6, 48, "#c58bff"], [-15, 50, "#ffb347"], [14, 52, "#ff7d6e"]].forEach(([dx, dy, col]) => { c.fillStyle = col; c.beginPath(); c.arc(cx + dx, y + dy, 2.6, 0, 7); c.fill(); });
+      c.fillStyle = "#ffd76a"; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3 : 7; c.lineTo(cx + Math.cos(a) * r, y + 3 + Math.sin(a) * r); } c.closePath(); c.fill();
+      break;
+    }
+    case "gift": c.fillStyle = f.color; rr(c, x + 8, y + 10, 16, 14, 2); c.fill(); c.fillStyle = "#f2f2f2"; c.fillRect(x + 15, y + 10, 3, 14); c.fillRect(x + 8, y + 15, 16, 3); c.beginPath(); c.arc(x + 13, y + 9, 3, 0, 7); c.arc(x + 20, y + 9, 3, 0, 7); c.fill(); break;
     case "table": c.fillStyle = "rgba(0,0,0,.3)"; rr(c, x + 3, y + 5, w - 2, h - 2, f.round ? h / 2 : 8); c.fill(); c.fillStyle = f.round ? "#3a2f63" : "#2d3b66"; rr(c, x + 2, y + 2, w - 4, h - 4, f.round ? h / 2 : 8); c.fill(); c.strokeStyle = "rgba(147,169,255,.35)"; c.lineWidth = 1.5; c.stroke(); break;
     case "chair": case "bean": c.fillStyle = f.type === "bean" ? "#5a3f8c" : "#28345a"; c.beginPath(); c.arc(x + T / 2, y + T / 2, f.type === "bean" ? 11 : 8, 0, 7); c.fill(); break;
     case "screen": c.fillStyle = "#0a0f1e"; rr(c, x + 2, y + 4, w - 4, h - 10, 3); c.fill(); c.strokeStyle = "#3a4874"; c.lineWidth = 2; c.stroke(); c.fillStyle = f.deploy ? "rgba(91,214,140,.5)" : "rgba(83,216,198,.35)"; c.fillRect(x + 8, y + 9, w - 16, 3); c.fillRect(x + 8, y + 15, (w - 16) * 0.6, 2); break;
@@ -714,6 +886,10 @@ document.fonts && document.fonts.ready.then(() => { m.clearRect(-T * 2, -T * 2, 
 drawStatic();
 
 /* ============ STARS ============ */
+const GALAXY = Array.from({ length: 260 }, (_, i) => { const arm = i % 2, t = Math.random(); const a = t * 3.6 + arm * Math.PI + (Math.random() - .5) * .5; const r = 6 + t * 70 + (Math.random() - .5) * 8; return { a, r, s: 0.6 + Math.random() * 1.6, c: Math.random() < .3 ? "#ffd7a0" : Math.random() < .5 ? "#a9b8ff" : "#e9d7ff" }; });
+const BULB_COLS = ["#ff5a5a", "#ffd76a", "#5bd68c", "#6fb3ff", "#ff9ad5"];
+const GARLAND = []; for (let x = 3.1; x <= 50.9; x += 0.5) { const f = ((x - 3) % 2) / 2, sag = 0.22 * Math.sin(Math.PI * f); GARLAND.push([x, 3 + sag], [x, 29 - sag]); }
+const BANNER_SLOTS = [{ x: 13, y: 1.55, w: 7 }, { x: 27, y: 1.55, w: 7 }, { x: 42, y: 1.55, w: 8 }, { x: 13, y: 29.05, w: 7 }, { x: 27, y: 29.05, w: 7 }, { x: 3.5, y: 1.55, w: 7 }];
 const stars = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), z: 0.15 + Math.random() * 0.85, t: Math.random() * 6 }));
 
 /* ============ AVATAR ============ */
@@ -730,13 +906,16 @@ function drawAvatar(x, y, o) {
   ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-8 * s, 4 * s, 16 * s, 2 * s);
   ctx.fillStyle = "#dfe7f5"; ctx.beginPath(); ctx.arc(0, -10 * s, 9 * s, 0, 7); ctx.fill(); // helmet
   const vx = o.dir === "left" ? -3 : o.dir === "right" ? 3 : 0, vy = o.dir === "up" ? -3 : 0;
+  // gorro navideño
+  ctx.fillStyle = "#d8343f"; ctx.beginPath(); ctx.moveTo(-8 * s, -15 * s); ctx.quadraticCurveTo(2 * s, -30 * s, 10 * s, -25 * s); ctx.lineTo(8 * s, -15 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f4f4f4"; rr(ctx, -9.5 * s, -17.5 * s, 19 * s, 4.5 * s, 2 * s); ctx.fill(); ctx.beginPath(); ctx.arc(10.5 * s, -25 * s, 2.8 * s, 0, 7); ctx.fill();
   if (o.dir !== "up") { ctx.fillStyle = shade(o.col); rr(ctx, (-6 + vx) * s, (-13 + vy) * s, 12 * s, 7 * s, 3.5 * s); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect((-3 + vx) * s, (-12 + vy) * s, 3 * s, 1.5 * s); }
   else { ctx.fillStyle = "#c6cfe0"; ctx.fillRect(-4 * s, -14 * s, 8 * s, 6 * s); }
   ctx.globalAlpha = 1;
   // name tag
   if (zoom > 0.5) {
     ctx.font = `700 ${Math.max(10, 11 * Math.min(1.3, s))}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    const label = o.name.length > 20 ? o.name.slice(0, 19) + "…" : o.name; const tw = ctx.measureText(label).width + (o.call ? 14 : 0), bw = tw + 22, by = -30 * s - 12;
+    const label = o.name.length > 20 ? o.name.slice(0, 19) + "…" : o.name; const tw = ctx.measureText(label).width + (o.call ? 14 : 0), bw = tw + 22, by = -33 * s - 12;
     ctx.fillStyle = "rgba(6,9,19,.78)"; rr(ctx, -bw / 2, by - 9, bw, 18, 9); ctx.fill();
     ctx.fillStyle = css(STATUS[o.st][1]); ctx.beginPath(); ctx.arc(-bw / 2 + 9, by, 3.5, 0, 7); ctx.fill();
     ctx.fillStyle = "#e7edf8"; ctx.fillText(label, -bw / 2 + 16, by + 0.5);
@@ -773,6 +952,7 @@ function step(now) {
     else { const st = Math.min(d, SPEED * dt); vx = dx / d * st; vy = dy / d * st; }
   }
   me.moving = !!(vx || vy);
+  if (me.moving && overview) { overview = false; zoom = zoomBeforeOverview; }
   if (me.moving) {
     if (canStand(me.x + vx, me.y)) me.x += vx; else if (me.path) me.path = null;
     if (canStand(me.x, me.y + vy)) me.y += vy; else if (me.path) me.path = null;
@@ -796,7 +976,7 @@ function step(now) {
   if (!idle && autoAway && Date.now() - lastInput < 2000) { status = "disponible"; autoAway = false; paintStatus(); }
   pushPresence(false);
   // camera
-  const k = 1 - Math.pow(0.0015, dt); cam.x += (me.x - cam.x) * k; cam.y += (me.y - cam.y) * k;
+  const k = 1 - Math.pow(0.0015, dt), fx = overview ? W / 2 - 1 : me.x, fy = overview ? H / 2 : me.y; cam.x += (fx - cam.x) * k; cam.y += (fy - cam.y) * k;
   render(now);
   requestAnimationFrame(step);
 }
@@ -820,7 +1000,37 @@ function render(now) {
     const gr = ctx.createLinearGradient(gx, 0, gx - len, 0); gr.addColorStop(0, "rgba(255,179,71,.85)"); gr.addColorStop(0.35, "rgba(255,125,110,.35)"); gr.addColorStop(1, "rgba(255,125,110,0)");
     ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(gx, cy - 1.5 * p); ctx.quadraticCurveTo(gx - len, cy, gx, cy + 1.5 * p); ctx.fill();
   });
+  // Galaxia OMT al fondo
+  { const gx = vw * 0.84 - cam.x * p * 0.04, gy = Math.min(vh * 0.24, 150) - cam.y * p * 0.04, sc = Math.min(1.4, Math.max(0.7, vw / 900));
+    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 95 * sc); glow.addColorStop(0, "rgba(255,215,160,.55)"); glow.addColorStop(.25, "rgba(197,139,255,.22)"); glow.addColorStop(1, "rgba(83,100,216,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(gx, gy, 110 * sc, 60 * sc, -0.35, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(-0.35); ctx.scale(sc, sc * 0.55);
+    GALAXY.forEach(g => { const a = g.a + clock * 0.03; ctx.fillStyle = g.c; ctx.globalAlpha = 0.35 + 0.5 * (1 - g.r / 80); ctx.fillRect(Math.cos(a) * g.r, Math.sin(a) * g.r, g.s, g.s); });
+    ctx.restore(); ctx.globalAlpha = 1;
+    ctx.font = `700 ${Math.round(13 * sc)}px "Chakra Petch", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "rgba(231,237,248,.75)";
+    ctx.fillText("G A L A X I A   O M T", gx, gy + 48 * sc); }
   ctx.imageSmoothingEnabled = true; ctx.drawImage(map, ox, oy, W * p, H * p);
+  // Guirnaldas navideñas
+  ctx.strokeStyle = "#1f6b45"; ctx.lineWidth = Math.max(1.5, p * 0.08);
+  [0, 1].forEach(row => { ctx.beginPath(); GARLAND.filter((_, i) => i % 2 === row).forEach(([gx, gy], i) => { const [a, b] = toScreen(gx, gy); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke(); });
+  GARLAND.forEach(([gx, gy], i) => { const [a, b] = toScreen(gx, gy); const on = Math.sin(clock * 3 + i * 1.7) > -0.3; ctx.fillStyle = BULB_COLS[i % BULB_COLS.length]; ctx.globalAlpha = on ? 1 : 0.25; ctx.beginPath(); ctx.arc(a, b + p * 0.06, Math.max(1.6, p * 0.07), 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  // Luces de los árboles
+  TREES.forEach((t, ti) => { [[0.3, 0.55], [0.7, 0.5], [0.5, 0.32], [0.25, 0.78], [0.75, 0.8], [0.5, 0.65]].forEach(([fx, fy], i) => {
+    const [a, b] = toScreen(t.x + fx * t.w, t.y + fy * t.h); ctx.fillStyle = BULB_COLS[(i + ti) % BULB_COLS.length]; ctx.globalAlpha = 0.45 + 0.55 * Math.max(0, Math.sin(clock * 4 + i * 2 + ti));
+    ctx.beginPath(); ctx.arc(a, b, Math.max(1.5, p * 0.06), 0, 7); ctx.fill(); }); });
+  ctx.globalAlpha = 1;
+  // Carteles colgados en el casco
+  carteles.slice(0, BANNER_SLOTS.length).forEach((c, i) => {
+    const sl = BANNER_SLOTS[i]; const [a, b] = toScreen(sl.x, sl.y); const bw = sl.w * p, bh = 1.4 * p;
+    if (a > vw || b > vh || a + bw < 0 || b + bh < 0) return;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; rr(ctx, a + 3, b + 4, bw, bh, 6); ctx.fill();
+    ctx.fillStyle = "#7a1f27"; rr(ctx, a, b, bw, bh, 6); ctx.fill(); ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#1f6b45"; ctx.fillRect(a + 6, b + 4, bw - 12, 3); ctx.fillRect(a + 6, b + bh - 7, bw - 12, 3);
+    const label = c.icon + "  " + c.text; let fs = Math.min(bh * 0.42, 22);
+    ctx.font = `700 ${fs}px "Atkinson Hyperlegible", sans-serif`; while (ctx.measureText(label).width > bw - 18 && fs > 7) { fs -= 0.5; ctx.font = `700 ${fs}px "Atkinson Hyperlegible", sans-serif`; }
+    ctx.fillStyle = "#fff6e0"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, a + bw / 2, b + bh / 2 + 1);
+  });
   // dynamic: holo projection
   { const [hx, hy] = toScreen(46, 16); ctx.strokeStyle = "rgba(83,216,198,.7)"; ctx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(hx, hy, p * 0.7, p * 0.28, clock * 0.8 + i * 1.05, 0, 7); ctx.stroke(); } ctx.fillStyle = "rgba(83,216,198,.9)"; ctx.beginPath(); ctx.arc(hx, hy, p * 0.12, 0, 7); ctx.fill(); }
   // meeting room occupancy glow
@@ -831,14 +1041,16 @@ function render(now) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   desks.forEach(d => {
     const [dx, dy] = toScreen(d.x, d.y); if (dx < -100 || dy < -60 || dx > vw + 40 || dy > vh + 40) return;
-    if (seated.has(d.id)) { const my = d.face === "down" ? d.y + 1 - 12 / 32 : d.y + 4 / 32; const [mx, myy] = toScreen(d.x + 1 - 13 / 32, my); ctx.fillStyle = "rgba(83,216,198,.85)"; ctx.fillRect(mx + 2, myy + 1.5, 22 * zoom, 5 * zoom); }
+    if (seated.has(d.id)) { const [mx, myy] = toScreen(d.x + 1 - 14 / 32, d.face === "down" ? d.y + 15 / 32 : d.y + 4 / 32); ctx.fillStyle = "rgba(83,216,198,.3)"; ctx.fillRect(mx, myy, 28 * zoom, 13 * zoom); ctx.strokeStyle = "rgba(83,216,198,.9)"; ctx.lineWidth = 1; ctx.strokeRect(mx - 1, myy - 1, 28 * zoom + 2, 13 * zoom + 2); if (Math.sin(clock * 5) > 0) { ctx.fillStyle = "#e7edf8"; ctx.fillRect(mx + 20 * zoom, myy + 9 * zoom, 3 * zoom, 2 * zoom); } }
     if (zoom < 0.7) return;
     const owner = deskOwner.get(d.id); const mine = owner && owner === myId;
     const txt = owner ? (mine ? "Tú" : (names.get(owner) || "Ocupado")) : "Libre";
     const short = txt.length > 12 ? txt.slice(0, 11) + "…" : txt;
     ctx.font = `${owner ? 700 : 400} ${Math.round(9 * Math.min(1.4, zoom))}px "JetBrains Mono", monospace`;
-    ctx.fillStyle = mine ? "#ffb347" : owner ? "rgba(231,237,248,.85)" : "rgba(142,156,186,.6)";
-    ctx.fillText(short, dx + p, dy + p * 0.5);
+    const ly = d.face === "down" ? dy + p * 0.02 : dy + p * 0.98, lw = ctx.measureText(short).width + 10, lh = Math.round(13 * Math.min(1.4, zoom));
+    ctx.fillStyle = mine ? "rgba(255,179,71,.95)" : "rgba(6,9,19,.85)"; rr(ctx, dx + p - lw / 2, ly - lh / 2, lw, lh, lh / 2); ctx.fill();
+    ctx.fillStyle = mine ? "#2a1a00" : owner ? "#e7edf8" : "rgba(142,156,186,.9)";
+    ctx.fillText(short, dx + p, ly + 0.5);
   });
   // target marker
   if (me.path && me.target) { const [tx, ty] = toScreen(me.target.x, me.target.y); ctx.strokeStyle = "rgba(255,179,71,.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, 6 + 3 * Math.sin(clock * 6), 0, 7); ctx.stroke(); }
@@ -855,6 +1067,14 @@ function render(now) {
   }
   if (boarded) { const b = bubbles.get("me"), w = waves.get("me"); list.push({ x: me.x, y: me.y, o: { me: true, col: suit, dir: me.dir, st: status, name: myName || nick, moving: me.moving, t: clock, call: callUrl, bubble: b && b.until > tnow ? b.text : null, wave: w && w > tnow } }); }
   list.sort((a, b) => a.y - b.y).forEach(a => drawAvatar(a.x, a.y, a.o));
+  // Compañeros fuera de la pantalla: indicador en el borde
+  list.forEach(a => { if (a.o.me) return; const [sx, sy] = toScreen(a.x, a.y); const m = 26; if (sx > m && sy > m && sx < vw - m && sy < vh - m) return;
+    const ex = Math.min(vw - m, Math.max(m, sx)), ey = Math.min(vh - m - 40, Math.max(m + 30, sy)), ang = Math.atan2(sy - ey, sx - ex);
+    ctx.font = `700 11px "Atkinson Hyperlegible", sans-serif`; const nm = a.o.name.length > 14 ? a.o.name.slice(0, 13) + "…" : a.o.name; const tw = ctx.measureText(nm).width + 26;
+    const bx = Math.min(vw - tw - 6, Math.max(6, ex - tw / 2)), by = ey - 10;
+    ctx.fillStyle = "rgba(19,27,48,.92)"; rr(ctx, bx, by, tw, 20, 10); ctx.fill(); ctx.strokeStyle = a.o.col; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = a.o.col; ctx.save(); ctx.translate(bx + 11, by + 10); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -4); ctx.lineTo(-3, 4); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#e7edf8"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(nm, bx + 20, by + 10.5); });
 }
 renderCrew(); updateDeskBtn(); setTab("crew");
 requestAnimationFrame(step);
