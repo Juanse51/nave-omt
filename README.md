@@ -25,10 +25,15 @@ Incluye decoración de Navidad (árboles, guirnaldas, regalos y gorros) y cartel
 
 La clave `anon` es pública por diseño. Con estas reglas, cualquiera que tenga el enlace de Vercel puede entrar a la nave, reservar escritorios y editar carteles. No hay inicio de sesión: cada navegador recibe su propio identificador.
 
+## Juegos
+
+- **Noche de Velitas** (`/juegos/velitas`): para el 7 de diciembre. Mantén prendidas las velitas de la ventana de observación durante 60 segundos mientras el viento solar sopla ráfagas. Tocas una velita apagada para prenderla y una prendida para cubrirla con un farolito (tienes 3, duran 8 segundos). Con Supabase configurado tiene ranking compartido; sin él, guarda la mejor marca en el navegador.
+
 ## Estructura
 
-- `src/nave-omt.html`: la página completa (HTML, CSS y JS en un solo archivo).
-- `build.js`: genera `dist/index.html` y le pasa las claves de Supabase si existen.
+- `src/nave-omt.html`: la nave (HTML, CSS y JS en un solo archivo).
+- `src/juegos/velitas.html`: el juego Noche de Velitas.
+- `build.js`: genera las páginas de `dist/` y les pasa las claves de Supabase si existen.
 - `vercel.json`: le indica a Vercel que ejecute `node build.js` y publique `dist/`.
 - `supabase.sql`: crea la tabla y los permisos para el tiempo real.
 
